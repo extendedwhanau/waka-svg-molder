@@ -762,7 +762,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
       <div className="sidebar-footer">
         <button className="btn-primary-full" onClick={onDownloadSvg}>
           <Download size={15} />
-          Export SVG
+          Download
         </button>
       </div>
     </aside>
