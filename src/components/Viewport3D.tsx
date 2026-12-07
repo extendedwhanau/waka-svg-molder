@@ -340,13 +340,13 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       <div className="viewport-toolbar">
         <div className="toolbar-group">
           <span className="viewport-badge emerald">
-            <Box size={12} /> 3D WAKA SCULPTURE
+            <Box size={12} /> 3D HULL
           </span>
           <div className="segmented-mini">
             <button onClick={() => setCameraPreset('hero')}>3/4</button>
             <button onClick={() => setCameraPreset('front')}>Keel</button>
             <button onClick={() => setCameraPreset('side')}>Side</button>
-            <button onClick={() => setCameraPreset('top')}>Aerial</button>
+            <button onClick={() => setCameraPreset('top')}>Top</button>
             <button onClick={() => setCameraPreset('flat')}>Flat</button>
           </div>
         </div>
@@ -359,22 +359,22 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
                 foldDirection: hull3D.foldDirection === 'backward' ? 'forward' : 'backward',
               })
             }
-            title="Flip 3D Fold Direction (Fold Back vs Fold Forward)"
+            title="Flip Fold"
           >
             <FlipHorizontal2 size={13} />{' '}
-            {hull3D.foldDirection === 'backward' ? 'Fold: Back' : 'Fold: Forward'}
+            {hull3D.foldDirection === 'backward' ? 'Back' : 'Forward'}
           </button>
           <button
             className={`icon-pill ${swapSeamOuter ? 'active' : ''}`}
             onClick={onToggleSwapSeam}
-            title="Swap which net edges zip together along the 3D keel seam (Inner edges vs Outer edges)"
+            title="Swap Seam"
           >
-            {swapSeamOuter ? 'Seam: Outer' : 'Seam: Inner'}
+            {swapSeamOuter ? 'Outer' : 'Inner'}
           </button>
           <button
             className={`icon-pill ${hull3D.autoRotate ? 'active' : ''}`}
             onClick={() => onChangeHull3D({ autoRotate: !hull3D.autoRotate })}
-            title="Toggle Turntable Spin"
+            title="Auto-Spin"
           >
             <RotateCcw size={13} /> Spin
           </button>
@@ -382,16 +382,16 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
             className="icon-pill accent"
             onClick={handleExportGLB}
             disabled={exporting}
-            title="Export 3D Model with Baked Vinyl Texture (.GLB for Blender, Rhino, Quick Look)"
+            title="Export GLB"
           >
-            <Download size={13} /> {exporting ? 'Exporting…' : 'GLB'}
+            <Download size={13} /> {exporting ? '…' : 'GLB'}
           </button>
           <button
             className="icon-pill"
             onClick={handleExportOBJ}
-            title="Export 3D Mesh (.OBJ) + Texture (.PNG)"
+            title="Export OBJ + PNG"
           >
-            OBJ+PNG
+            OBJ
           </button>
         </div>
       </div>
@@ -404,15 +404,15 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
           <button
             className="fold-play-btn"
             onClick={() => setIsAnimatingFold((v) => !v)}
-            title={isAnimatingFold ? 'Pause Fold Animation' : 'Animate 2D Net → 3D Hull Fold'}
+            title={isAnimatingFold ? 'Pause' : 'Play'}
           >
             {isAnimatingFold ? <Pause size={14} /> : <Play size={14} />}
           </button>
           <div className="fold-slider-wrap">
             <div className="fold-labels">
-              <span>Flat 2D Net</span>
-              <span className="fold-pct">Fold {Math.round(hull3D.foldProgress * 100)}%</span>
-              <span>3D Waka Hull</span>
+              <span>Flat</span>
+              <span className="fold-pct">{Math.round(hull3D.foldProgress * 100)}%</span>
+              <span>3D</span>
             </div>
             <input
               type="range"

@@ -344,16 +344,16 @@ export const Viewport2D: React.FC<Viewport2DProps> = ({
     <div className="viewport-panel">
       <div className="viewport-toolbar">
         <div className="toolbar-group">
-          <span className="viewport-badge">2D VECTOR NET</span>
+          <span className="viewport-badge">2D NET</span>
           <div className="segmented-mini">
-            <button className={mode === 'split' ? 'active' : ''} onClick={() => setMode('split')} title="Side-by-side Source & Molded Net">
+            <button className={mode === 'split' ? 'active' : ''} onClick={() => setMode('split')} title="Split View">
               <Columns2 size={13} /> Split
             </button>
-            <button className={mode === 'output' ? 'active' : ''} onClick={() => setMode('output')} title="Molded Net Output">
-              <Layers size={13} /> Molded Net
+            <button className={mode === 'output' ? 'active' : ''} onClick={() => setMode('output')} title="Molded Net">
+              <Layers size={13} /> Net
             </button>
-            <button className={mode === 'source' ? 'active' : ''} onClick={() => setMode('source')} title="Source Artwork & Envelope">
-              <Eye size={13} /> Source
+            <button className={mode === 'source' ? 'active' : ''} onClick={() => setMode('source')} title="Source Art">
+              <Eye size={13} /> Art
             </button>
           </div>
         </div>
@@ -362,32 +362,32 @@ export const Viewport2D: React.FC<Viewport2DProps> = ({
           <button
             className={`icon-pill ${showWarpGrid ? 'active' : ''}`}
             onClick={() => setShowWarpGrid((v) => !v)}
-            title="Toggle UV Distortion Grid"
+            title="UV Grid"
           >
             <Grid size={13} /> Grid
           </button>
           <button
             className={`icon-pill ${showNetFill ? 'active' : ''}`}
             onClick={() => setShowNetFill((v) => !v)}
-            title="Toggle Dark Hull Net Fill"
+            title="Hull Fill"
           >
             Fill
           </button>
           <button
             className={`icon-pill ${showSeamHighlight ? 'active' : ''}`}
             onClick={() => setShowSeamHighlight((v) => !v)}
-            title="Highlight Center Keel Seam"
+            title="Seam"
           >
             Seam
           </button>
           <button
             className={`icon-pill ${cutPreview ? 'active pink' : ''}`}
             onClick={() => setCutPreview((v) => !v)}
-            title="Preview Vinyl Cutter Hairline Paths"
+            title="Cut Lines"
           >
-            <Scissors size={13} /> Cut Lines
+            <Scissors size={13} /> Cut
           </button>
-          <button className="icon-pill" onClick={resetView} title="Reset Zoom & Pan">
+          <button className="icon-pill" onClick={resetView} title="Reset View">
             <Maximize2 size={13} />
           </button>
         </div>
@@ -403,10 +403,10 @@ export const Viewport2D: React.FC<Viewport2DProps> = ({
         {(mode === 'source' || mode === 'split') && (
           <div className="cad-pane">
             <div className="pane-caption">
-              <span>Source Artwork</span>
+              <span>Source</span>
               <span className="caption-legend">
-                <i className="dot cyan" /> Centerline
-                <i className="dot amber" /> Source Envelope
+                <i className="dot cyan" /> Center
+                <i className="dot amber" /> Outline
               </span>
             </div>
             {renderSourceSvg()}
@@ -415,12 +415,12 @@ export const Viewport2D: React.FC<Viewport2DProps> = ({
         {(mode === 'output' || mode === 'split') && (
           <div className="cad-pane">
             <div className="pane-caption">
-              <span>Molded Fabricator Net (Vinyl Vector)</span>
+              <span>Net</span>
               <span className="caption-legend">
-                <i className="dot cyan" /> Keel Seam
+                <i className="dot cyan" /> Seam
                 {warpSettings.insetMarginMm > 0 && (
                   <>
-                    <i className="dot emerald" /> {warpSettings.insetMarginMm}mm Inset
+                    <i className="dot emerald" /> {warpSettings.insetMarginMm}mm
                   </>
                 )}
               </span>
@@ -430,9 +430,9 @@ export const Viewport2D: React.FC<Viewport2DProps> = ({
         )}
 
         <div className="cad-statusbar">
-          <span>{warped.stats.outputSegments.toLocaleString()} cubic segments</span>
-          <span>{warped.stats.leftPaths + warped.stats.rightPaths} vector paths</span>
-          <span>warped in {warped.stats.computeMs.toFixed(1)} ms</span>
+          <span>{warped.stats.outputSegments.toLocaleString()} curves</span>
+          <span>{warped.stats.leftPaths + warped.stats.rightPaths} paths</span>
+          <span>{warped.stats.computeMs.toFixed(1)} ms</span>
           <span>{Math.round(zoom * 100)}%</span>
         </div>
       </div>

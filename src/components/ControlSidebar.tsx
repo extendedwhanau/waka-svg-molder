@@ -124,7 +124,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
       <div className="sidebar-brand">
         <div className="logo">
           <span className="logo-text">Extended Whānau</span>
-          <span className="logo-sub">Waka Net Molder</span>
+          <span className="logo-sub">Waka Net</span>
         </div>
       </div>
 
@@ -136,7 +136,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           <Sliders size={14} /> Mold
         </button>
         <button className={tab === 'hull3d' ? 'active' : ''} onClick={() => setTab('hull3d')}>
-          <Box size={14} /> 3D Hull
+          <Box size={14} /> 3D
         </button>
         <button className={tab === 'export' ? 'active' : ''} onClick={() => setTab('export')}>
           <Scissors size={14} /> Export
@@ -146,7 +146,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
       <div className="sidebar-scroll">
         {tab === 'files' && (
           <div className="panel-section">
-            <div className="section-label">1. Fabricator 2D Net SVG</div>
+            <div className="section-label">Net SVG</div>
             <div
               className={`dropzone ${dragTarget === 'net' ? 'dragging' : ''}`}
               onClick={() => netInputRef.current?.click()}
@@ -161,10 +161,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               <div className="dz-text">
                 <strong>{netFileName}</strong>
                 <span>
-                  {net.isSingleMirrored
-                    ? '1 panel detected (auto-mirrored)'
-                    : '2 hull panels detected'}
-                  {' • Drop .SVG to replace'}
+                  {net.isSingleMirrored ? '1 panel (mirrored)' : '2 panels'} • Drop SVG
                 </span>
               </div>
               <input
@@ -180,8 +177,8 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               />
             </div>
 
-            <div className="section-label" style={{ marginTop: 14 }}>
-              2. Artwork SVG (Full Aerial or Half)
+            <div className="section-label" style={{ marginTop: 12 }}>
+              Art SVG
             </div>
             <div
               className={`dropzone pink ${dragTarget === 'art' ? 'dragging' : ''}`}
@@ -197,7 +194,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               <div className="dz-text">
                 <strong>{artFileName}</strong>
                 <span>
-                  {warped.stats.inputSegments} input curves • Drop .SVG to replace
+                  {warped.stats.inputSegments} curves • Drop SVG
                 </span>
               </div>
               <input
@@ -213,24 +210,24 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               />
             </div>
 
-            <div className="section-label" style={{ marginTop: 14 }}>
-              Quick Sample Presets
+            <div className="section-label" style={{ marginTop: 12 }}>
+              Samples
             </div>
             <div className="sample-grid">
               <button className="btn-ghost" onClick={() => onLoadSample('full-art')}>
-                Sample Full Aerial Art
+                Full Art
               </button>
               <button className="btn-ghost" onClick={() => onLoadSample('half-art')}>
-                Sample Right Half Art
+                Half Art
               </button>
               <button className="btn-ghost" onClick={() => onLoadSample('net')}>
-                Reset Sample Net
+                Reset Net
               </button>
             </div>
 
             <div className="divider" />
 
-            <div className="section-label">Artwork Split Mode</div>
+            <div className="section-label">Split Mode</div>
             <select
               className="select-input"
               value={warpSettings.sourceSplitMode}
@@ -238,17 +235,14 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 onChangeWarp({ sourceSplitMode: e.target.value as SourceSplitMode })
               }
             >
-              <option value="full-split">Full Symmetric Art → Split at Centerline</option>
-              <option value="right-half-mirror">Right Half Art → Mirror to Both Panels</option>
-              <option value="left-half-mirror">Left Half Art → Mirror to Both Panels</option>
-              <option value="full-each-mirrored">Full Art → Repeat onto Each Panel</option>
+              <option value="full-split">Full (Split Center)</option>
+              <option value="right-half-mirror">Right Half (Mirror)</option>
+              <option value="left-half-mirror">Left Half (Mirror)</option>
+              <option value="full-each-mirrored">Full (Both Panels)</option>
             </select>
-            <p className="helper-note">
-              Splits your straight centerline onto both curved inner keel edges so the two halves zip together cleanly in 3D space.
-            </p>
 
-            <div className="section-label" style={{ marginTop: 12 }}>
-              Source Outer Silhouette Detection
+            <div className="section-label" style={{ marginTop: 10 }}>
+              Silhouette
             </div>
             <select
               className="select-input"
@@ -257,15 +251,15 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 onChangeWarp({ envelopeMode: e.target.value as EnvelopeMode })
               }
             >
-              <option value="auto-convex">Auto Convex Silhouette (Best for Hull Art)</option>
-              <option value="match-net-outer">Match Fabricator Net Outer Curve</option>
-              <option value="custom-ogive">Custom Parametric Ogive Curve</option>
-              <option value="bounding-box">Rectangular Bounding Box</option>
+              <option value="auto-convex">Auto Silhouette</option>
+              <option value="match-net-outer">Match Net Curve</option>
+              <option value="custom-ogive">Custom Curve</option>
+              <option value="bounding-box">Bounding Box</option>
             </select>
 
             {warpSettings.envelopeMode === 'custom-ogive' && (
               <SliderRow
-                label="Ogive Taper Exponent"
+                label="Curve Taper"
                 value={warpSettings.ogivePower}
                 min={0.6}
                 max={3.5}
@@ -279,13 +273,13 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
         {tab === 'warp' && (
           <div className="panel-section">
             <div className="row-between">
-              <span className="section-label">Warp &amp; Fit Controls</span>
+              <span className="section-label">Mold</span>
               <button className="text-btn" onClick={onResetWarp}>
                 <RotateCcw size={12} /> Reset
               </button>
             </div>
 
-            <div className="field-label">Vertical Mapping Method</div>
+            <div className="field-label">Mapping</div>
             <select
               className="select-input"
               value={warpSettings.mappingMode}
@@ -293,13 +287,13 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 onChangeWarp({ mappingMode: e.target.value as MappingMode })
               }
             >
-              <option value="arc-length">Keel Seam Arc-Length (Uniform along 3D Keel)</option>
-              <option value="y-aligned">Horizontal Y-Aligned (Flat Elevation Match)</option>
-              <option value="coons-geodesic">Geodesic Coons Blend (Inner + Outer Arc)</option>
+              <option value="arc-length">Arc-Length</option>
+              <option value="y-aligned">Horizontal Y</option>
+              <option value="coons-geodesic">Geodesic</option>
             </select>
 
             <SliderRow
-              label="Centerline Shift"
+              label="Centerline"
               value={warpSettings.centerlineOffset}
               min={-0.25}
               max={0.25}
@@ -309,7 +303,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
             />
 
             <SliderRow
-              label="Horizontal Flow Bias (Keel ↔ Edge)"
+              label="Flow Bias"
               value={warpSettings.uBias}
               min={0.5}
               max={1.8}
@@ -319,11 +313,10 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
             />
 
             <div className="divider" />
-            <div className="section-label">Physical Net Inset Margin (mm)</div>
+            <div className="section-label">Inset Margin</div>
 
             <div className="inline-inputs">
               <div className="input-col">
-                <span className="field-label">Uniform Inset from Net Edge</span>
                 <input
                   type="number"
                   className="num-input"
@@ -339,12 +332,11 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 />
               </div>
               <div className="input-col small">
-                <span className="field-label">Unit</span>
                 <div className="unit-pill">mm</div>
               </div>
             </div>
             <SliderRow
-              label="Inset Margin"
+              label="Inset"
               value={warpSettings.insetMarginMm}
               min={0}
               max={60}
@@ -358,17 +350,14 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 checked={warpSettings.insetSkipKeelSeam}
                 onChange={(e) => onChangeWarp({ insetSkipKeelSeam: e.target.checked })}
               />
-              <span>Flush at Keel Seam (0 mm on Center Seam)</span>
+              <span>Flush at Seam</span>
             </label>
-            <p className="helper-note">
-              Perpendicular inset scaled to your Export Net Height ({exportSettings.physicalHeight} {exportSettings.unit}), mitered cleanly at the prow tip.
-            </p>
 
             <div className="divider" />
-            <div className="section-label">Fine-Tune Edge Trim (%)</div>
+            <div className="section-label">Edge Trim (%)</div>
 
             <SliderRow
-              label="Inner Keel Seam Inset / Bleed"
+              label="Seam"
               value={warpSettings.innerInset}
               min={-0.04}
               max={0.12}
@@ -377,7 +366,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               onChange={(v) => onChangeWarp({ innerInset: v })}
             />
             <SliderRow
-              label="Outer Gunwale Margin / Bleed"
+              label="Outer"
               value={warpSettings.outerInset}
               min={-0.04}
               max={0.12}
@@ -386,7 +375,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               onChange={(v) => onChangeWarp({ outerInset: v })}
             />
             <SliderRow
-              label="Bottom Base Inset"
+              label="Bottom"
               value={warpSettings.bottomInset}
               min={-0.02}
               max={0.12}
@@ -395,7 +384,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               onChange={(v) => onChangeWarp({ bottomInset: v })}
             />
             <SliderRow
-              label="Top Prow Tip Inset"
+              label="Top"
               value={warpSettings.topInset}
               min={-0.02}
               max={0.12}
@@ -405,10 +394,10 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
             />
 
             <div className="divider" />
-            <div className="section-label">Orientation &amp; Curve Precision</div>
+            <div className="section-label">Curves &amp; Flip</div>
 
             <SliderRow
-              label="Vinyl Bezier Tolerance (Lower = Finer)"
+              label="Tolerance"
               value={warpSettings.curveTolerance}
               min={0.08}
               max={1.5}
@@ -423,7 +412,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 checked={warpSettings.flipNetVertical}
                 onChange={(e) => onChangeWarp({ flipNetVertical: e.target.checked })}
               />
-              <span>Flip Fabricator Net Vertically</span>
+              <span>Flip Net</span>
             </label>
             <label className="check-row">
               <input
@@ -431,7 +420,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 checked={warpSettings.flipArtVertical}
                 onChange={(e) => onChangeWarp({ flipArtVertical: e.target.checked })}
               />
-              <span>Flip Source Artwork Vertically</span>
+              <span>Flip Art</span>
             </label>
             <label className="check-row">
               <input
@@ -439,16 +428,16 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 checked={warpSettings.swapSeamOuter}
                 onChange={(e) => onChangeWarp({ swapSeamOuter: e.target.checked })}
               />
-              <span>Swap Inner Seam ↔ Outer Edge</span>
+              <span>Swap Seam</span>
             </label>
           </div>
         )}
 
         {tab === 'hull3d' && (
           <div className="panel-section">
-            <div className="section-label">3D Waka Hull Folding</div>
+            <div className="section-label">3D Hull</div>
 
-            <div className="field-label">Fold Direction</div>
+            <div className="field-label">Fold</div>
             <select
               className="select-input"
               value={hull3D.foldDirection}
@@ -456,8 +445,8 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 onChangeHull3D({ foldDirection: e.target.value as 'backward' | 'forward' })
               }
             >
-              <option value="backward">Fold Backward (Convex Bow / Artwork Outside)</option>
-              <option value="forward">Fold Forward (Reverse Fold Direction)</option>
+              <option value="backward">Back (Convex)</option>
+              <option value="forward">Forward</option>
             </select>
 
             <label className="check-row" style={{ marginTop: 4 }}>
@@ -466,11 +455,11 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 checked={warpSettings.swapSeamOuter}
                 onChange={(e) => onChangeWarp({ swapSeamOuter: e.target.checked })}
               />
-              <span>Join Outer Edges Instead of Inner Edges</span>
+              <span>Join Outer Edges</span>
             </label>
 
             <SliderRow
-              label="Fold Progress (Flat Net → 3D)"
+              label="Fold"
               value={hull3D.foldProgress}
               min={0}
               max={1}
@@ -480,7 +469,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
             />
 
             <SliderRow
-              label="Keel V-Opening Angle"
+              label="V-Angle"
               value={hull3D.hullAngleDeg}
               min={22}
               max={85}
@@ -490,7 +479,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
             />
 
             <SliderRow
-              label="Hull Belly Curvature (V ↔ Rounded)"
+              label="Belly"
               value={hull3D.hullBelly}
               min={0}
               max={1}
@@ -500,7 +489,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
             />
 
             <SliderRow
-              label="Prow Keel Sweep (Rake)"
+              label="Bow Sweep"
               value={hull3D.keelSweepDeg}
               min={-30}
               max={42}
@@ -510,10 +499,10 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
             />
 
             <div className="divider" />
-            <div className="section-label">3D Material &amp; Preview</div>
+            <div className="section-label">Finish</div>
 
             <div className="color-row">
-              <span>Hull Base Finish</span>
+              <span>Hull</span>
               <div className="color-picker-wrap">
                 <input
                   type="color"
@@ -525,7 +514,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
             </div>
 
             <div className="color-row">
-              <span>Override Vinyl Color</span>
+              <span>Vinyl</span>
               <div className="color-picker-wrap">
                 <input
                   type="color"
@@ -548,7 +537,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 checked={hull3D.showSeamLine}
                 onChange={(e) => onChangeHull3D({ showSeamLine: e.target.checked })}
               />
-              <span>Show Keel Seam Line</span>
+              <span>Seam Line</span>
             </label>
             <label className="check-row">
               <input
@@ -556,7 +545,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 checked={hull3D.showWireframe}
                 onChange={(e) => onChangeHull3D({ showWireframe: e.target.checked })}
               />
-              <span>Show Hull Mesh Wireframe</span>
+              <span>Wireframe</span>
             </label>
             <label className="check-row">
               <input
@@ -564,7 +553,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 checked={hull3D.showGridFloor}
                 onChange={(e) => onChangeHull3D({ showGridFloor: e.target.checked })}
               />
-              <span>Show Studio Floor Grid</span>
+              <span>Floor Grid</span>
             </label>
             <label className="check-row">
               <input
@@ -572,18 +561,18 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 checked={hull3D.autoRotate}
                 onChange={(e) => onChangeHull3D({ autoRotate: e.target.checked })}
               />
-              <span>Turntable Auto-Rotate</span>
+              <span>Auto-Spin</span>
             </label>
           </div>
         )}
 
         {tab === 'export' && (
           <div className="panel-section">
-            <div className="section-label">Physical Scale (Vinyl Cutter)</div>
+            <div className="section-label">Scale</div>
 
             <div className="inline-inputs">
               <div className="input-col">
-                <span className="field-label">Net Height</span>
+                <span className="field-label">Height</span>
                 <input
                   type="number"
                   className="num-input"
@@ -612,31 +601,31 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               </div>
             </div>
             <div className="dim-readout">
-              Output sheet: <strong>{physW.toFixed(1)} × {exportSettings.physicalHeight.toFixed(1)} {exportSettings.unit}</strong>
+              <strong>{physW.toFixed(1)} × {exportSettings.physicalHeight.toFixed(1)} {exportSettings.unit}</strong>
               {warpSettings.insetMarginMm > 0 && (
                 <>
                   <br />
-                  Vinyl inset margin: <strong>{warpSettings.insetMarginMm} mm</strong> inside net
+                  {warpSettings.insetMarginMm} mm inset
                 </>
               )}
             </div>
 
             <div className="divider" />
-            <div className="section-label">Vector Cut Format</div>
+            <div className="section-label">Format</div>
 
             <select
               className="select-input"
               value={exportSettings.style}
               onChange={(e) => onChangeExport({ style: e.target.value as ExportStyle })}
             >
-              <option value="vinyl-cutcontour">Vinyl CutContour (Hairline Stroke Paths)</option>
-              <option value="filled-preview">Filled Vector Artwork + Net Outline</option>
+              <option value="vinyl-cutcontour">Hairline Cut</option>
+              <option value="filled-preview">Filled Vector</option>
             </select>
 
             {exportSettings.style === 'vinyl-cutcontour' && (
               <>
                 <div className="color-row" style={{ marginTop: 8 }}>
-                  <span>CutContour Color</span>
+                  <span>Cut Color</span>
                   <div className="color-picker-wrap">
                     <input
                       type="color"
@@ -647,7 +636,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                   </div>
                 </div>
                 <SliderRow
-                  label="Cut Stroke Width"
+                  label="Stroke"
                   value={exportSettings.cutStrokeWidthMm}
                   min={0.05}
                   max={1.0}
@@ -658,8 +647,8 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               </>
             )}
 
-            <div className="field-label" style={{ marginTop: 10 }}>
-              Panels to Export
+            <div className="field-label" style={{ marginTop: 8 }}>
+              Panels
             </div>
             <select
               className="select-input"
@@ -668,18 +657,18 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 onChangeExport({ panels: e.target.value as 'both' | 'left' | 'right' })
               }
             >
-              <option value="both">Both Left &amp; Right Panels (Full Net)</option>
-              <option value="left">Left Hull Panel Only</option>
-              <option value="right">Right Hull Panel Only</option>
+              <option value="both">Both</option>
+              <option value="left">Left Only</option>
+              <option value="right">Right Only</option>
             </select>
 
-            <label className="check-row" style={{ marginTop: 10 }}>
+            <label className="check-row" style={{ marginTop: 8 }}>
               <input
                 type="checkbox"
                 checked={exportSettings.includeNetOutline}
                 onChange={(e) => onChangeExport({ includeNetOutline: e.target.checked })}
               />
-              <span>Include Fabricator Net Outline Layer</span>
+              <span>Net Outline</span>
             </label>
             <label className="check-row">
               <input
@@ -687,7 +676,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 checked={exportSettings.includeMarginGuide}
                 onChange={(e) => onChangeExport({ includeMarginGuide: e.target.checked })}
               />
-              <span>Include {warpSettings.insetMarginMm}mm Inset Margin Guide</span>
+              <span>{warpSettings.insetMarginMm}mm Guide</span>
             </label>
             <label className="check-row">
               <input
@@ -697,16 +686,16 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                   onChangeExport({ includeRegistrationMarks: e.target.checked })
                 }
               />
-              <span>Include Alignment Registration Marks</span>
+              <span>Reg Marks</span>
             </label>
 
             <div className="stats-card">
               <div>
-                <span>Output Paths</span>
+                <span>Paths</span>
                 <strong>{warped.stats.leftPaths + warped.stats.rightPaths}</strong>
               </div>
               <div>
-                <span>Cubic Beziers</span>
+                <span>Curves</span>
                 <strong>{warped.stats.outputSegments.toLocaleString()}</strong>
               </div>
             </div>
@@ -717,7 +706,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
       <div className="sidebar-footer">
         <button className="btn-primary-full" onClick={onDownloadSvg}>
           <Download size={15} />
-          Export Vinyl Cutter SVG
+          Export SVG
         </button>
       </div>
     </aside>

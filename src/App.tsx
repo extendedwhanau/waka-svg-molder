@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Columns2, Layers, Box, AlertCircle } from 'lucide-react';
 import {
   ExportSettings,
@@ -13,6 +13,7 @@ import {
   SAMPLE_FULL_ARTWORK_SVG,
   SAMPLE_HALF_ARTWORK_SVG,
 } from './lib/sampleData';
+import { loadSettingsSync, loadWorkspace, saveWorkspace } from './lib/storage';
 import { ControlSidebar } from './components/ControlSidebar';
 import { Viewport2D } from './components/Viewport2D';
 import { Viewport3D } from './components/Viewport3D';
@@ -67,16 +68,97 @@ const DEFAULT_EXPORT: ExportSettings = {
 type WorkspaceLayout = 'both' | '2d' | '3d';
 
 export const App: React.FC = () => {
+  const initialSync = useMemo(() => loadSettingsSync(), []);
+
+  const [hydrated, setHydrated] = useState(false);
   const [netRaw, setNetRaw] = useState(SAMPLE_FABRICATOR_NET_SVG);
   const [netFileName, setNetFileName] = useState('sample-waka-net.svg');
   const [artRaw, setArtRaw] = useState(SAMPLE_FULL_ARTWORK_SVG);
   const [artFileName, setArtFileName] = useState('sample-kowhaiwhai-full.svg');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const [warpSettings, setWarpSettings] = useState<WarpSettings>(DEFAULT_WARP);
-  const [hull3D, setHull3D] = useState<Hull3DSettings>(DEFAULT_HULL3D);
-  const [exportSettings, setExportSettings] = useState<ExportSettings>(DEFAULT_EXPORT);
-  const [layout, setLayout] = useState<WorkspaceLayout>('both');
+  const [warpSettings, setWarpSettings] = useState<WarpSettings>(() => ({
+    ...DEFAULT_WARP,
+    ...(initialSync?.warpSettings || {}),
+  }));
+  const [hull3D, setHull3D] = useState<Hull3DSettings>(() => ({
+    ...DEFAULT_HULL3D,
+    ...(initialSync?.hull3D || {}),
+  }));
+  const [exportSettings, setExportSettings] = useState<ExportSettings>(() => ({
+    ...DEFAULT_EXPORT,
+    ...(initialSync?.exportSettings || {}),
+  }));
+  const [layout, setLayout] = useState<WorkspaceLayout>(initialSync?.layout || 'both');
+
+  // Restore last saved SVGs & settings from IndexedDB before persisting anything
+  useEffect(() => {
+    let active = true;
+    loadWorkspace()
+      .then((saved) => {
+        if (!active || !saved) return;
+        if (saved.netRaw) {
+          try {
+            analyzeNetSvg(parseSvgString(saved.netRaw));
+            setNetRaw(saved.netRaw);
+            if (saved.netFileName) setNetFileName(saved.netFileName);
+          } catch {
+            // Fall back to default sample net if saved net was corrupted
+          }
+        }
+        if (saved.artRaw) {
+          try {
+            const p = parseSvgString(saved.artRaw);
+            if (p.shapes.length > 0) {
+              setArtRaw(saved.artRaw);
+              if (saved.artFileName) setArtFileName(saved.artFileName);
+            }
+          } catch {
+            // Fall back to default sample art if saved art was corrupted
+          }
+        }
+        if (saved.warpSettings) {
+          setWarpSettings((prev) => ({ ...prev, ...saved.warpSettings }));
+        }
+        if (saved.hull3D) {
+          setHull3D((prev) => ({ ...prev, ...saved.hull3D }));
+        }
+        if (saved.exportSettings) {
+          setExportSettings((prev) => ({ ...prev, ...saved.exportSettings }));
+        }
+        if (saved.layout) {
+          setLayout(saved.layout);
+        }
+      })
+      .finally(() => {
+        if (active) setHydrated(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Auto-save last art, net, and settings whenever anything changes after hydration
+  const saveTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (!hydrated) return;
+    if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = window.setTimeout(() => {
+      saveWorkspace({
+        netRaw,
+        netFileName,
+        artRaw,
+        artFileName,
+        warpSettings,
+        hull3D,
+        exportSettings,
+        layout,
+      });
+    }, 180);
+    return () => {
+      if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
+    };
+  }, [hydrated, netRaw, netFileName, artRaw, artFileName, warpSettings, hull3D, exportSettings, layout]);
 
   const parsedNet = useMemo(() => {
     try {
@@ -173,6 +255,10 @@ export const App: React.FC = () => {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  if (!hydrated) {
+    return <div className="app-shell" />;
+  }
+
   if (!netModel || !parsedArt || !warped) {
     return (
       <div className="fatal-state">
@@ -212,25 +298,27 @@ export const App: React.FC = () => {
             ) : (
               <div className="status-summary">
                 <span className="pill-tag">
-                  Mode:{' '}
                   <strong>
                     {warpSettings.sourceSplitMode === 'full-split'
-                      ? 'Full Split → Both Panels'
+                      ? 'Full Split'
                       : warpSettings.sourceSplitMode === 'right-half-mirror'
-                      ? 'Right Half → Mirrored Both'
+                      ? 'Right Mirror'
                       : warpSettings.sourceSplitMode === 'left-half-mirror'
-                      ? 'Left Half → Mirrored Both'
-                      : 'Full → Each Panel'}
+                      ? 'Left Mirror'
+                      : 'Full Repeat'}
                   </strong>
                 </span>
                 <span className="pill-tag">
-                  Inset: <strong>{warpSettings.insetMarginMm} mm</strong>
+                  <strong>{warpSettings.insetMarginMm} mm</strong> inset
                 </span>
                 <span className="pill-tag">
-                  Mapping: <strong>{warpSettings.mappingMode}</strong>
-                </span>
-                <span className="pill-tag">
-                  Envelope: <strong>{warpSettings.envelopeMode}</strong>
+                  <strong>
+                    {warpSettings.mappingMode === 'arc-length'
+                      ? 'Arc-Length'
+                      : warpSettings.mappingMode === 'y-aligned'
+                      ? 'Horizontal Y'
+                      : 'Geodesic'}
+                  </strong>
                 </span>
               </div>
             )}
@@ -241,19 +329,19 @@ export const App: React.FC = () => {
               className={layout === 'both' ? 'active' : ''}
               onClick={() => setLayout('both')}
             >
-              <Columns2 size={13} /> 2D + 3D Split
+              <Columns2 size={13} /> Split
             </button>
             <button
               className={layout === '2d' ? 'active' : ''}
               onClick={() => setLayout('2d')}
             >
-              <Layers size={13} /> 2D Vector Only
+              <Layers size={13} /> 2D
             </button>
             <button
               className={layout === '3d' ? 'active' : ''}
               onClick={() => setLayout('3d')}
             >
-              <Box size={13} /> 3D Hull Only
+              <Box size={13} /> 3D
             </button>
           </div>
         </header>
