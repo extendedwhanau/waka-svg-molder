@@ -146,7 +146,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
       <div className="sidebar-scroll">
         {tab === 'files' && (
           <div className="panel-section">
-            <div className="section-label">Net SVG</div>
+            <div className="section-label">Net</div>
             <div
               className={`dropzone ${dragTarget === 'net' ? 'dragging' : ''}`}
               onClick={() => netInputRef.current?.click()}
@@ -161,7 +161,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               <div className="dz-text">
                 <strong>{netFileName}</strong>
                 <span>
-                  {net.isSingleMirrored ? '1 panel (mirrored)' : '2 panels'} • Drop SVG
+                  {net.isSingleMirrored ? '1 panel (mirrored)' : '2 panels'} • Drop file
                 </span>
               </div>
               <input
@@ -178,7 +178,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
             </div>
 
             <div className="section-label" style={{ marginTop: 12 }}>
-              Art SVG
+              Art
             </div>
             <div
               className={`dropzone pink ${dragTarget === 'art' ? 'dragging' : ''}`}
@@ -194,7 +194,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               <div className="dz-text">
                 <strong>{artFileName}</strong>
                 <span>
-                  {warped.stats.inputSegments} curves • Drop SVG
+                  {warped.stats.inputSegments} curves • Drop file
                 </span>
               </div>
               <input
