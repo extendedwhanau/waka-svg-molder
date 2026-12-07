@@ -1,7 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { Box, Download, Play, Pause, RotateCcw, FlipHorizontal2 } from 'lucide-react';
+import {
+  Box,
+  Download,
+  Play,
+  Pause,
+  RotateCcw,
+  FlipHorizontal2,
+  ArrowLeftRight,
+  X,
+} from 'lucide-react';
 import { ExportSettings, Hull3DSettings, NetModel, WarpedResult } from '../lib/types';
 import {
   buildWakaHullGroup,
@@ -9,7 +18,7 @@ import {
   exportHullAsOBJ,
   renderSvgToCanvas,
 } from '../lib/hull3d';
-import { serializeWarpedSvg } from '../lib/warpEngine';
+import { detectPrimaryArtColor, serializeWarpedSvg } from '../lib/warpEngine';
 
 interface Viewport3DProps {
   net: NetModel;
@@ -240,36 +249,40 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     const mat = materialRef.current;
     if (!mat) return;
 
-    const svgStr = serializeWarpedSvg(net, warped, exportSettings, {
-      forTextureBake: true,
-      hullFillColor: hull3D.hullColor,
-      vinylColorOverride: hull3D.vinylColorOverride || undefined,
-    });
-
-    const aspect = net.bbox.width / (net.bbox.height || 1);
-    const texH = 2048;
-    const texW = Math.max(512, Math.min(4096, Math.round(texH * aspect)));
-
-    renderSvgToCanvas(svgStr, texW, texH)
-      .then((canvas) => {
-        if (cancelled) return;
-        textureCanvasRef.current = canvas;
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = rendererRef.current?.capabilities.getMaxAnisotropy() || 8;
-        tex.needsUpdate = true;
-
-        const oldMap = mat.map;
-        mat.map = tex;
-        mat.needsUpdate = true;
-        if (oldMap) oldMap.dispose();
-      })
-      .catch((err) => {
-        console.error('Texture bake failed:', err);
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      const svgStr = serializeWarpedSvg(net, warped, exportSettings, {
+        forTextureBake: true,
+        hullFillColor: hull3D.hullColor,
+        vinylColorOverride: hull3D.vinylColorOverride || undefined,
       });
+
+      const aspect = net.bbox.width / (net.bbox.height || 1);
+      const texH = 2048;
+      const texW = Math.max(512, Math.min(4096, Math.round(texH * aspect)));
+
+      renderSvgToCanvas(svgStr, texW, texH)
+        .then((canvas) => {
+          if (cancelled) return;
+          textureCanvasRef.current = canvas;
+          const tex = new THREE.CanvasTexture(canvas);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = rendererRef.current?.capabilities.getMaxAnisotropy() || 8;
+          tex.needsUpdate = true;
+
+          const oldMap = mat.map;
+          mat.map = tex;
+          mat.needsUpdate = true;
+          if (oldMap) oldMap.dispose();
+        })
+        .catch((err) => {
+          console.error('Texture bake failed:', err);
+        });
+    }, 24);
 
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
   }, [net, warped, hull3D.hullColor, hull3D.vinylColorOverride, exportSettings]);
 
@@ -398,6 +411,57 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
       <div className="three-stage">
         <div ref={mountRef} className="three-mount" />
+
+        {/* Live Net & Art Color HUD */}
+        {(() => {
+          const activeArtColor = hull3D.vinylColorOverride || detectPrimaryArtColor(warped);
+          return (
+            <div className="color-hud">
+              <label className="hud-color-btn" title="Net color">
+                <span className="hud-swatch" style={{ background: hull3D.hullColor }} />
+                <span>Net</span>
+                <input
+                  type="color"
+                  value={hull3D.hullColor}
+                  onChange={(e) => onChangeHull3D({ hullColor: e.target.value })}
+                />
+              </label>
+
+              <button
+                className="hud-icon-btn"
+                title="Swap Net & Art colors"
+                onClick={() =>
+                  onChangeHull3D({
+                    hullColor: activeArtColor,
+                    vinylColorOverride: hull3D.hullColor,
+                  })
+                }
+              >
+                <ArrowLeftRight size={12} />
+              </button>
+
+              <label className="hud-color-btn" title="Art color">
+                <span className="hud-swatch" style={{ background: activeArtColor }} />
+                <span>Art</span>
+                <input
+                  type="color"
+                  value={activeArtColor}
+                  onChange={(e) => onChangeHull3D({ vinylColorOverride: e.target.value })}
+                />
+              </label>
+
+              {hull3D.vinylColorOverride && (
+                <button
+                  className="hud-icon-btn"
+                  title="Reset art to original SVG color"
+                  onClick={() => onChangeHull3D({ vinylColorOverride: '' })}
+                >
+                  <X size={12} />
+                </button>
+              )}
+            </div>
+          );
+        })()}
 
         {/* Interactive Fold Bar Floating Overlay */}
         <div className="fold-hud">

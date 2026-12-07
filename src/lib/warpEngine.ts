@@ -649,11 +649,15 @@ export function serializeWarpedSvg(
           return `    <path d="${d}" fill="none" stroke="${exportSettings.cutStrokeColor}" stroke-width="${cutStrokeViewBox.toFixed(3)}" fill-rule="${sh.style.fillRule}" />`;
         }
         const fill =
-          options.vinylColorOverride && sh.style.fill !== 'none'
+          options.vinylColorOverride &&
+          sh.style.fill !== 'none' &&
+          sh.style.fill !== 'transparent'
             ? options.vinylColorOverride
             : sh.style.fill;
         const stroke =
-          options.vinylColorOverride && sh.style.stroke !== 'none'
+          options.vinylColorOverride &&
+          sh.style.stroke !== 'none' &&
+          sh.style.stroke !== 'transparent'
             ? options.vinylColorOverride
             : sh.style.stroke;
         const attrs = [
@@ -742,3 +746,43 @@ export function serializeWarpedSvg(
   lines.push(`</svg>`);
   return lines.join('\n');
 }
+
+function normalizeToHex(color: string): string | null {
+  const c = color.trim().toLowerCase();
+  if (!c || c === 'none' || c === 'transparent') return null;
+  if (/^#[0-9a-f]{6}$/.test(c)) return c;
+  if (/^#[0-9a-f]{3}$/.test(c)) {
+    return `#${c[1]}${c[1]}${c[2]}${c[2]}${c[3]}${c[3]}`;
+  }
+  const rgb = c.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+  if (rgb) {
+    const hex = [rgb[1], rgb[2], rgb[3]]
+      .map((n) => Math.max(0, Math.min(255, parseInt(n, 10))).toString(16).padStart(2, '0'))
+      .join('');
+    return `#${hex}`;
+  }
+  const named: Record<string, string> = {
+    black: '#000000',
+    white: '#ffffff',
+    red: '#ff0000',
+    pink: '#d81b7a',
+    blue: '#0000ff',
+    green: '#008000',
+    gold: '#c9a227',
+    gray: '#808080',
+    grey: '#808080',
+  };
+  return named[c] || null;
+}
+
+export function detectPrimaryArtColor(warped: WarpedResult): string {
+  const all = [...warped.leftShapes, ...warped.rightShapes];
+  for (const sh of all) {
+    const fillHex = normalizeToHex(sh.style.fill);
+    if (fillHex) return fillHex;
+    const strokeHex = normalizeToHex(sh.style.stroke);
+    if (strokeHex) return strokeHex;
+  }
+  return '#d81b7a';
+}
+

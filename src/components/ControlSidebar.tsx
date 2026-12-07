@@ -21,6 +21,24 @@ import {
   WarpSettings,
   WarpedResult,
 } from '../lib/types';
+import { detectPrimaryArtColor } from '../lib/warpEngine';
+
+const NET_COLOR_PRESETS = [
+  { label: 'Black', value: '#12141a' },
+  { label: 'Chalk', value: '#f5f4f0' },
+  { label: 'Charcoal', value: '#2d2a26' },
+  { label: 'Timber', value: '#8c6239' },
+  { label: 'Pounamu', value: '#1b3b2b' },
+  { label: 'Ocean', value: '#1b365d' },
+];
+
+const ART_COLOR_PRESETS = [
+  { label: 'White', value: '#ffffff' },
+  { label: 'Black', value: '#1a1a1a' },
+  { label: 'Pink', value: '#d81b7a' },
+  { label: 'Red', value: '#d9381e' },
+  { label: 'Gold', value: '#c9a227' },
+];
 
 interface ControlSidebarProps {
   netFileName: string;
@@ -499,10 +517,10 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
             />
 
             <div className="divider" />
-            <div className="section-label">Finish</div>
+            <div className="section-label">Colors</div>
 
             <div className="color-row">
-              <span>Hull</span>
+              <span>Net</span>
               <div className="color-picker-wrap">
                 <input
                   type="color"
@@ -512,13 +530,27 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 <code>{hull3D.hullColor}</code>
               </div>
             </div>
+            <div className="swatch-row">
+              {NET_COLOR_PRESETS.map((preset) => (
+                <button
+                  key={preset.value}
+                  type="button"
+                  className={`swatch-dot ${
+                    hull3D.hullColor.toLowerCase() === preset.value.toLowerCase() ? 'active' : ''
+                  }`}
+                  style={{ background: preset.value }}
+                  title={`Net: ${preset.label}`}
+                  onClick={() => onChangeHull3D({ hullColor: preset.value })}
+                />
+              ))}
+            </div>
 
-            <div className="color-row">
-              <span>Vinyl</span>
+            <div className="color-row" style={{ marginTop: 4 }}>
+              <span>Art</span>
               <div className="color-picker-wrap">
                 <input
                   type="color"
-                  value={hull3D.vinylColorOverride || '#d81b7a'}
+                  value={hull3D.vinylColorOverride || detectPrimaryArtColor(warped)}
                   onChange={(e) => onChangeHull3D({ vinylColorOverride: e.target.value })}
                 />
                 <button
@@ -529,6 +561,30 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                   Original
                 </button>
               </div>
+            </div>
+            <div className="swatch-row">
+              <button
+                type="button"
+                className={`swatch-chip ${!hull3D.vinylColorOverride ? 'active' : ''}`}
+                title="Original SVG colors"
+                onClick={() => onChangeHull3D({ vinylColorOverride: '' })}
+              >
+                Auto
+              </button>
+              {ART_COLOR_PRESETS.map((preset) => (
+                <button
+                  key={preset.value}
+                  type="button"
+                  className={`swatch-dot ${
+                    hull3D.vinylColorOverride.toLowerCase() === preset.value.toLowerCase()
+                      ? 'active'
+                      : ''
+                  }`}
+                  style={{ background: preset.value }}
+                  title={`Art: ${preset.label}`}
+                  onClick={() => onChangeHull3D({ vinylColorOverride: preset.value })}
+                />
+              ))}
             </div>
 
             <label className="check-row">
