@@ -1,1 +1,0 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/components/controlsidebar.tsx","./src/components/viewport2d.tsx","./src/components/viewport3d.tsx","./src/lib/hull3d.ts","./src/lib/netanalyzer.ts","./src/lib/sampledata.ts","./src/lib/svgparser.ts","./src/lib/types.ts","./src/lib/warpengine.ts"],"version":"5.9.3"}
