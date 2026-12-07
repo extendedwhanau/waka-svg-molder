@@ -66,7 +66,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     if (!container) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#0c0f15');
+    scene.background = new THREE.Color('#F2F0EC');
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(
@@ -96,8 +96,8 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     controls.maxDistance = 16;
     controlsRef.current = controls;
 
-    // Studio 3-point lighting (balanced across both flanks of the keel)
-    const hemi = new THREE.HemisphereLight('#f8fafc', '#1e293b', 1.15);
+    // Gallery studio lighting (clean warm-white architectural cyclorama)
+    const hemi = new THREE.HemisphereLight('#ffffff', '#d6d3ce', 1.25);
     scene.add(hemi);
 
     const keyLight = new THREE.DirectionalLight('#ffffff', 1.45);
@@ -106,16 +106,16 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     keyLight.shadow.mapSize.set(1024, 1024);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight('#e0f2fe', 0.95);
+    const fillLight = new THREE.DirectionalLight('#f7f6f4', 0.9);
     fillLight.position.set(-5.0, 4.5, 4.5);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight('#f472b6', 0.55);
+    const rimLight = new THREE.DirectionalLight('#ffffff', 0.65);
     rimLight.position.set(0.0, 4.0, -6.0);
     scene.add(rimLight);
 
-    // Subtle studio floor grid + pedestal disc
-    const grid = new THREE.GridHelper(10, 20, '#334155', '#1e293b');
+    // Subtle warm-stone architectural floor grid
+    const grid = new THREE.GridHelper(10, 20, '#CCCCCC', '#E4E2DD');
     grid.position.y = -0.01;
     scene.add(grid);
     gridRef.current = grid;
@@ -194,10 +194,10 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
     // Wireframe overlay
     const wireMat = new THREE.MeshBasicMaterial({
-      color: '#38bdf8',
+      color: '#1A1A1A',
       wireframe: true,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.16,
     });
     const wireGroup = new THREE.Group();
     wireGroup.add(new THREE.Mesh(built.leftGeom, wireMat));
@@ -207,7 +207,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     wireGroupRef.current = wireGroup;
 
     // Keel seam highlight curve
-    const seamMat = new THREE.LineBasicMaterial({ color: '#22d3ee' });
+    const seamMat = new THREE.LineBasicMaterial({ color: '#0284c7' });
     const seamLine = new THREE.Line(built.seamGeom, seamMat);
     seamLine.visible = hull3D.showSeamLine;
     scene.add(seamLine);

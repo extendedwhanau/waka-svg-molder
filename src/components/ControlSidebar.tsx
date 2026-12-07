@@ -122,10 +122,9 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
-        <div className="brand-mark">W</div>
-        <div>
-          <h1>Waka Net Molder</h1>
-          <p>3D Hull UV &amp; Vinyl Vector Warper</p>
+        <div className="logo">
+          <span className="logo-text">Extended Whānau</span>
+          <span className="logo-sub">Waka Net Molder</span>
         </div>
       </div>
 

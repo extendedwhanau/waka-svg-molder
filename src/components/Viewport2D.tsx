@@ -191,14 +191,16 @@ export const Viewport2D: React.FC<Viewport2DProps> = ({
       <g id="preview-net-panels">
         <path
           d={netOverlay.leftD}
-          fill={showNetFill ? '#14161b' : 'rgba(255,255,255,0.03)'}
-          stroke="#64748b"
+          fill={showNetFill ? '#1A1A1A' : 'rgba(26, 26, 26, 0.04)'}
+          stroke="#1A1A1A"
+          strokeOpacity={showNetFill ? 0.9 : 0.45}
           strokeWidth={Math.max(1.2, net.bbox.width * 0.002)}
         />
         <path
           d={netOverlay.rightD}
-          fill={showNetFill ? '#14161b' : 'rgba(255,255,255,0.03)'}
-          stroke="#64748b"
+          fill={showNetFill ? '#1A1A1A' : 'rgba(26, 26, 26, 0.04)'}
+          stroke="#1A1A1A"
+          strokeOpacity={showNetFill ? 0.9 : 0.45}
           strokeWidth={Math.max(1.2, net.bbox.width * 0.002)}
         />
       </g>
@@ -233,7 +235,11 @@ export const Viewport2D: React.FC<Viewport2DProps> = ({
 
       {/* Warp UV Grid Overlay */}
       {showWarpGrid && (
-        <g stroke="rgba(56, 189, 248, 0.34)" strokeWidth={Math.max(0.9, net.bbox.width * 0.0014)} fill="none">
+        <g
+          stroke={showNetFill ? 'rgba(255, 255, 255, 0.24)' : 'rgba(26, 26, 26, 0.22)'}
+          strokeWidth={Math.max(0.9, net.bbox.width * 0.0014)}
+          fill="none"
+        >
           {netOverlay.gridLines.map((d, i) => (
             <path key={i} d={d} />
           ))}
@@ -246,7 +252,7 @@ export const Viewport2D: React.FC<Viewport2DProps> = ({
           id="preview-inset-margin"
           fill="none"
           stroke="#10b981"
-          strokeWidth={Math.max(1.4, net.bbox.width * 0.0024)}
+          strokeWidth={Math.max(1.6, net.bbox.width * 0.0026)}
           strokeDasharray="6 4"
         >
           <path d={netOverlay.leftInsetD} />
@@ -256,23 +262,23 @@ export const Viewport2D: React.FC<Viewport2DProps> = ({
 
       {/* Keel Seam Highlight */}
       {showSeamHighlight && (
-        <g fill="none" stroke="#22d3ee" strokeWidth={Math.max(2.4, net.bbox.width * 0.0038)} strokeLinecap="round">
+        <g fill="none" stroke="#0284c7" strokeWidth={Math.max(2.4, net.bbox.width * 0.0038)} strokeLinecap="round">
           <path d={netOverlay.leftSeamD} strokeDasharray="8 6" />
           <path d={netOverlay.rightSeamD} strokeDasharray="8 6" />
           <circle
             cx={net.leftPanel.baseInnerPoint.x}
             cy={net.leftPanel.baseInnerPoint.y}
             r={Math.max(5, net.bbox.width * 0.009)}
-            fill="#22d3ee"
-            stroke="#0f172a"
+            fill="#0284c7"
+            stroke="#FFFFFF"
             strokeWidth={2}
           />
           <circle
             cx={net.rightPanel.baseInnerPoint.x}
             cy={net.rightPanel.baseInnerPoint.y}
             r={Math.max(5, net.bbox.width * 0.009)}
-            fill="#22d3ee"
-            stroke="#0f172a"
+            fill="#0284c7"
+            stroke="#FFFFFF"
             strokeWidth={2}
           />
         </g>
@@ -326,7 +332,7 @@ export const Viewport2D: React.FC<Viewport2DProps> = ({
           y1={artB.minY - artPad * 0.4}
           x2={sourceOverlay.env.centerX}
           y2={artB.maxY + artPad * 0.4}
-          stroke="#22d3ee"
+          stroke="#0284c7"
           strokeWidth={Math.max(2.2, artB.width * 0.0055)}
           strokeDasharray="12 6"
         />

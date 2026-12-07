@@ -1,0 +1,36 @@
+/* Die Grotesk A — Klim Type Foundry (WOFF2, self-hosted from EW Studio) */
+@font-face {
+  font-family: 'Die Grotesk A';
+  src: url('./fonts/die-grotesk-a/die-grotesk-a-light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Die Grotesk A';
+  src: url('./fonts/die-grotesk-a/die-grotesk-a-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Die Grotesk A';
+  src: url('./fonts/die-grotesk-a/die-grotesk-a-medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Die Grotesk A';
+  src: url('./fonts/die-grotesk-a/die-grotesk-a-medium.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Die Grotesk A';
+  src: url('./fonts/die-grotesk-a/die-grotesk-a-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
